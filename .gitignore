@@ -1,0 +1,23 @@
+# Heavy downloads, archives, and example EFIs
+Downloads/
+Examples/
+com.apple.recovery.boot/
+
+# OpenCore logs and debug outputs
+opencore-*.txt
+*.log
+
+# OS metadata
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+
+# Editor / temporary files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
