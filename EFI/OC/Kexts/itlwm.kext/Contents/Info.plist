@@ -61,30 +61,9 @@
 				<key>WiFi_1</key>
 				<dict>
 					<key>password</key>
-					<string>zxyssdt112233</string>
+					<string>GANTI_PASSWORD_WIFI</string>
 					<key>ssid</key>
-					<string>ssdt</string>
-				</dict>
-				<key>WiFi_2</key>
-				<dict>
-					<key>password</key>
-					<string>zxyssdt112233</string>
-					<key>ssid</key>
-					<string>ssdt_5G</string>
-				</dict>
-				<key>WiFi_3</key>
-				<dict>
-					<key>password</key>
-					<string></string>
-					<key>ssid</key>
-					<string>Redmi</string>
-				</dict>
-				<key>WiFi_4</key>
-				<dict>
-					<key>password</key>
-					<string>9utc5c5f</string>
-					<key>ssid</key>
-					<string>CMCC-KtG6</string>
+					<string>GANTI_NAMA_WIFI</string>
 				</dict>
 			</dict>
 		</dict>

@@ -15,16 +15,19 @@
 | Graphics | `WhateverGreen.kext` | `1.7.1` |
 | Audio | `AppleALC.kext` (`layout-id = 11`) | `1.9.8` |
 | Ethernet | `IntelMausi.kext` | `1.0.8` |
-| Wi-Fi | `itlwm.kext` (dengan **HeliPort.app**) | `2.3.0` |
+| Wi-Fi | `AirportItlwm.kext` (Sequoia native WCL dari `laobamac/itlwm`; `itlwm.kext` nonaktif sebagai cadangan) | `2.4.0-alpha` (`7204c69`) |
 | Bluetooth | `IntelBluetoothFirmware.kext`, `IntelBTPatcher.kext`, `BlueToolFixup.kext` | `2.4.0` / `2.7.2` |
 | Input (PS/2 & SMBus) | `VoodooPS2Controller.kext`, `VoodooSMBus.kext`, `VoodooRMI.kext` (`RMISMBus.kext`) | `2.3.7` / `2.2` / `1.4.3` |
 | USB & ThinkPad | `USBToolBox.kext`, `UTBDefault.kext`, `ECEnabler.kext`, `BrightnessKeys.kext`, `YogaSMC.kext` | `1.2.0` / `1.0.6` / `1.0.3` |
 
 ## Cara Pakai (USB Installer)
-1. Format flashdisk ke **FAT32** (GPT).
-2. Salin folder `EFI/` dan `com.apple.recovery.boot/` ke root flashdisk.
-3. Boot dari flashdisk (tekan `F12` saat logo Lenovo muncul).
-4. Pilih `Reset NVRAM` jika sebelumnya pernah mencoba EFI lain, lalu lanjutkan ke installer macOS Sequoia.
+1. **Koneksi Internet untuk Installer (macOS Sequoia 15.2+)**:
+   - `AirportItlwm.kext` (build `AirportItlwm-Sequoia` dari `laobamac/itlwm`) bekerja secara **native** langsung melalui antarmuka Wi-Fi macOS (WCL) pada **macOS Sequoia 15.2 ke atas** (`Darwin 24.2.0–24.99.99`) tanpa memerlukan OCLP Root Patch maupun menonaktifkan SIP.
+   - Jika menggunakan image Sequoia `15.0`/`15.1` atau Wi-Fi belum terdeteksi di Recovery, gunakan kabel **LAN / Ethernet** (`IntelMausi.kext` aktif) atau sementara aktifkan `itlwm.kext` (nonaktifkan `AirportItlwm.kext`) dengan mengisi `WiFiConfig` di [EFI/OC/Kexts/itlwm.kext/Contents/Info.plist](EFI/OC/Kexts/itlwm.kext/Contents/Info.plist).
+2. Format flashdisk ke **FAT32** (GPT).
+3. Salin folder `EFI/` dan `com.apple.recovery.boot/` ke root flashdisk.
+4. Boot dari flashdisk (tekan `F12` saat logo Lenovo muncul).
+5. Pilih `Reset NVRAM` jika sebelumnya pernah mencoba EFI lain, lalu lanjutkan ke installer macOS Sequoia.
 
 ## Spesifikasi Mesin yang Terdeteksi
 - **Model**: Lenovo ThinkPad L490 (`20Q6SA1701`, BIOS `R0ZET60W (1.38)`)
@@ -32,7 +35,7 @@
 - **GPU**: Intel UHD Graphics 620 (`8086:3ea0`)
 - **Audio**: Realtek ALC257 (`layout-id = 11`; alternatif `99`)
 - **Ethernet**: Intel I219-V (`8086:15be`) -> `IntelMausi.kext`
-- **Wi-Fi**: Intel Wireless-AC 9260 (`8086:2526`) -> `itlwm.kext` v2.3.0 (+ aplikasi **HeliPort** di macOS)
+- **Wi-Fi**: Intel Wireless-AC 9260 (`8086:2526`) -> `AirportItlwm.kext` (`laobamac/itlwm` Sequoia `v2.4.0-alpha`, native WCL tanpa OCLP)
 - **Bluetooth**: Intel Bluetooth -> `IntelBluetoothFirmware.kext` + `IntelBTPatcher.kext` + `BlueToolFixup.kext`
 - **TouchPad & TrackPoint**: Elan SMBus (`00:1f.4`, `9-0015`) -> `VoodooSMBus.kext` + `VoodooRMI.kext` (`RMISMBus.kext`)
 - **Keyboard**: PS/2 -> `VoodooPS2Controller.kext`
@@ -47,7 +50,7 @@
 - **Startup -> UEFI/Legacy Boot**: `UEFI Only`
 
 ## Catatan Pasca-Install
-1. **Wi-Fi (macOS Sequoia)**: `AirportItlwm` tidak berjalan native di Sequoia, jadi EFI ini memakai `itlwm.kext`. Setelah masuk macOS, install aplikasi **HeliPort.app** untuk menyambungkan Wi-Fi.
+1. **Wi-Fi Native (macOS Sequoia 15.2+)**: EFI ini memakai `AirportItlwm.kext` build khusus Sequoia (`laobamac/itlwm`, `MinKernel = 24.2.0`, `MaxKernel = 24.99.99`) sehingga Wi-Fi berjalan **native** di menu bar & System Settings dengan **SIP tetap aktif** (`csr-active-config = 00000000`) dan tanpa OCLP Root Patch. Catatan: mendukung WPA2-Personal dan WPA2/WPA3 transition (AWDL/AirDrop belum didukung).
 2. **Audio**: `layout-id` diset ke `11` (`0b000000`). Jika mic/jack 3.5mm kurang cocok, bisa ubah ke `99` (`63000000`) di `DeviceProperties -> Add -> PciRoot(0x0)/Pci(0x1f,0x3)`.
 3. **Serial / iCloud**: Sebelum login Apple ID / iCloud, disarankan generate ulang `SystemSerialNumber`, `MLB`, dan `SystemUUID` untuk `MacBookPro15,2` menggunakan `GenSMBIOS`.
 4. **Verbose Boot**: Jika instalasi sudah stabil, hapus `-v debug=0x100 keepsyms=1` dari `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> boot-args`.
@@ -66,7 +69,8 @@ Terima kasih kepada para pengembang, maintainer, dan kontributor proyek open-sou
 - **[CorpNewt](https://github.com/corpnewt)** — `GenSMBIOS`, `ProperTree`, `SSDTTime`
 
 ### Kext Pihak Ketiga
-- **[OpenIntelWireless](https://github.com/OpenIntelWireless)** — `itlwm`, `HeliPort`, `IntelBluetoothFirmware`, `IntelBTPatcher`
+- **[OpenIntelWireless](https://github.com/OpenIntelWireless)** — `itlwm`, `AirportItlwm`, `IntelBluetoothFirmware`, `IntelBTPatcher`
+- **[laobamac/itlwm](https://github.com/laobamac/itlwm)** — `AirportItlwm-Sequoia` (dukungan native WCL macOS Sequoia tanpa OCLP)
 - **[VoodooSMBus](https://github.com/VoodooSMBus/VoodooSMBus)** — `VoodooSMBus`
 - **[VoodooRMI](https://github.com/VoodooSMBus/VoodooRMI)** — `VoodooRMI` (`RMISMBus`)
 - **[USBToolBox](https://github.com/USBToolBox)** — `USBToolBox` & `UTBDefault`
