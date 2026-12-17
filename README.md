@@ -51,3 +51,24 @@
 2. **Audio**: `layout-id` diset ke `11` (`0b000000`). Jika mic/jack 3.5mm kurang cocok, bisa ubah ke `99` (`63000000`) di `DeviceProperties -> Add -> PciRoot(0x0)/Pci(0x1f,0x3)`.
 3. **Serial / iCloud**: Sebelum login Apple ID / iCloud, disarankan generate ulang `SystemSerialNumber`, `MLB`, dan `SystemUUID` untuk `MacBookPro15,2` menggunakan `GenSMBIOS`.
 4. **Verbose Boot**: Jika instalasi sudah stabil, hapus `-v debug=0x100 keepsyms=1` dari `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> boot-args`.
+
+## Credits
+Terima kasih kepada para pengembang, maintainer, dan kontributor proyek open-source berikut yang memungkinkan EFI ini berjalan:
+
+### Referensi Konfigurasi ThinkPad L490
+- [takobaba/EFI-Opencore-Thinkpad-L490](https://github.com/takobaba/EFI-Opencore-Thinkpad-L490)
+- [ryan255/Thinkpad-L490-hackintosh](https://github.com/ryan255/Thinkpad-L490-hackintosh)
+
+### Bootloader, Panduan & Tool
+- **Apple** — macOS
+- **[Acidanthera](https://github.com/acidanthera)** — OpenCore Bootloader, `Lilu`, `VirtualSMC`, `WhateverGreen`, `AppleALC`, `IntelMausi`, `VoodooPS2Controller`, `BlueToolFixup` (`BrcmPatchRAM`), `BrightnessKeys`, dan `OcBinaryData`
+- **[Dortania](https://dortania.github.io/OpenCore-Install-Guide/)** — OpenCore Install Guide & dokumentasi ACPI
+- **[CorpNewt](https://github.com/corpnewt)** — `GenSMBIOS`, `ProperTree`, `SSDTTime`
+
+### Kext Pihak Ketiga
+- **[OpenIntelWireless](https://github.com/OpenIntelWireless)** — `itlwm`, `HeliPort`, `IntelBluetoothFirmware`, `IntelBTPatcher`
+- **[VoodooSMBus](https://github.com/VoodooSMBus/VoodooSMBus)** — `VoodooSMBus`
+- **[VoodooRMI](https://github.com/VoodooSMBus/VoodooRMI)** — `VoodooRMI` (`RMISMBus`)
+- **[USBToolBox](https://github.com/USBToolBox)** — `USBToolBox` & `UTBDefault`
+- **[1Revenger1](https://github.com/1Revenger1/ECEnabler)** — `ECEnabler`
+- **[zhen-zen](https://github.com/zhen-zen/YogaSMC)** — `YogaSMC` & `SSDT-YOGASMC`
