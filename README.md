@@ -17,7 +17,7 @@
 | Ethernet | `IntelMausi.kext` | `1.0.8` |
 | Wi-Fi | `AirportItlwm.kext` (Sequoia native WCL dari `laobamac/itlwm`; `itlwm.kext` nonaktif sebagai cadangan) | `2.4.0-alpha` (`7204c69`) |
 | Bluetooth | `BlueToolFixup.kext`, `IntelBTPatcher.kext`, `IntelBluetoothFirmware.kext` | `2.7.2` / `2.5.0` |
-| Input (PS/2 & SMBus) | `VoodooPS2Controller.kext`, `VoodooSMBus.kext`, `VoodooRMI.kext` (`RMISMBus.kext`) | `2.3.7` / `2.2` / `1.4.3` |
+| Input (PS/2 & SMBus) | `VoodooPS2Controller.kext` (hanya `VoodooPS2Keyboard`), `VoodooSMBus.kext` (`ELANTouchpadDriver`), `VoodooRMI.kext` (nonaktif) | `2.3.7` / `2.2` / `1.4.3` |
 | USB & ThinkPad | `USBToolBox.kext`, `UTBMap.kext`, `ECEnabler.kext`, `BrightnessKeys.kext`, `YogaSMC.kext` | `1.2.0` / `1.0.6` / `1.0.3` |
 
 ## Cara Pakai (USB Installer)
@@ -37,8 +37,8 @@
 - **Ethernet**: Intel I219-V (`8086:15be`) -> `IntelMausi.kext`
 - **Wi-Fi**: Intel Wireless-AC 9260 (`8086:2526`) -> `AirportItlwm.kext` (`laobamac/itlwm` Sequoia `v2.4.0-alpha`, native WCL tanpa OCLP)
 - **Bluetooth**: Intel Bluetooth -> `BlueToolFixup.kext` + `IntelBTPatcher.kext` + `IntelBluetoothFirmware.kext`
-- **TouchPad & TrackPoint**: Elan SMBus (`00:1f.4`, `9-0015`) -> `VoodooSMBus.kext` + `VoodooRMI.kext` (`RMISMBus.kext`)
-- **Keyboard**: PS/2 -> `VoodooPS2Controller.kext`
+- **TouchPad & TrackPoint**: Elan SMBus (`00:1f.4`, `9-0015`, spoof `device-id` `0x9d23`) -> `VoodooSMBus.kext` (`ELANTouchpadDriver`, gestur Magic Trackpad 2)
+- **Keyboard & Tombol Fungsi**: PS/2 (`ps2rst=1 ps2kbdonly`) -> `VoodooPS2Controller.kext` (`VoodooPS2Keyboard.kext`) + `BrightnessKeys.kext` + `YogaSMC.kext`
 - **Storage**: ADATA SU650 SATA SSD
 - **SMBIOS**: `MacBookPro15,2` (`SecureBootModel = Disabled`)
 
@@ -53,7 +53,8 @@
 1. **Wi-Fi Native (macOS Sequoia 15.2+)**: EFI ini memakai `AirportItlwm.kext` build khusus Sequoia (`laobamac/itlwm`, `MinKernel = 24.2.0`, `MaxKernel = 24.99.99`) sehingga Wi-Fi berjalan **native** di menu bar & System Settings dengan **SIP tetap aktif** (`csr-active-config = 00000000`) dan tanpa OCLP Root Patch. Catatan: mendukung WPA2-Personal dan WPA2/WPA3 transition (AWDL/AirDrop belum didukung).
 2. **Audio**: `layout-id` diset ke `11` (`0b000000`). Jika mic/jack 3.5mm kurang cocok, bisa ubah ke `99` (`63000000`) di `DeviceProperties -> Add -> PciRoot(0x0)/Pci(0x1f,0x3)`.
 3. **Serial / iCloud**: Sebelum login Apple ID / iCloud, disarankan generate ulang `SystemSerialNumber`, `MLB`, dan `SystemUUID` untuk `MacBookPro15,2` menggunakan `GenSMBIOS`.
-4. **Verbose Boot**: Jika instalasi sudah stabil, hapus `-v debug=0x100 keepsyms=1` dari `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> boot-args`.
+4. **TouchPad SMBus & S3 Sleep/Wake**: `PciRoot(0x0)/Pci(0x1f,0x4)` (`SBUS`, asli `0x9da3`) dispoof `device-id` ke `0x9d23` (`I50AAA==`) agar `VoodooSMBus.kext` (`2.2`) aktif mengendalikan TouchPad ELAN & TrackPoint via SMBus (termasuk setelah sleep/wake). `VoodooPS2Mouse.kext`, `VoodooPS2Trackpad.kext`, dan `VoodooRMI.kext` dinonaktifkan serta `boot-args` diberi `ps2rst=1 ps2kbdonly` untuk mencegah reset 8042 KBC/PS2 saat wake yang menyebabkan trackpad dan tombol fungsi kecerahan/volume (`F1`–`F3`, `F5`–`F6`) mati.
+5. **Verbose Boot**: Jika instalasi sudah stabil, hapus `-v debug=0x100 keepsyms=1` dari `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> boot-args` (pertahankan `-igfxblt ps2rst=1 ps2kbdonly`).
 
 ## Credits
 Terima kasih kepada para pengembang, maintainer, dan kontributor proyek open-source berikut yang memungkinkan EFI ini berjalan:
