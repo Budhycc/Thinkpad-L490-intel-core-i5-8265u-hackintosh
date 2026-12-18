@@ -1243,7 +1243,7 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>-v debug=0x100 keepsyms=1 -igfxblt ps2rst=1 ps2kbdonly</string>
+				<string>-v debug=0x100 keepsyms=1 -igfxblt ps2rst=3 ps2kbdonly</string>
 				<key>csr-active-config</key>
 				<data>
 				AAAAAA==

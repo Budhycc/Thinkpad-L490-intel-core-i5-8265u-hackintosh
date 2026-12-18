@@ -38,7 +38,7 @@
 - **Wi-Fi**: Intel Wireless-AC 9260 (`8086:2526`) -> `AirportItlwm.kext` (`laobamac/itlwm` Sequoia `v2.4.0-alpha`, native WCL tanpa OCLP)
 - **Bluetooth**: Intel Bluetooth -> `BlueToolFixup.kext` + `IntelBTPatcher.kext` + `IntelBluetoothFirmware.kext`
 - **TouchPad & TrackPoint**: Elan SMBus (`00:1f.4`, `9-0015`, spoof `device-id` `0x9d23`) -> `VoodooSMBus.kext` (`ELANTouchpadDriver`, gestur Magic Trackpad 2)
-- **Keyboard & Tombol Fungsi**: PS/2 (`ps2rst=1 ps2kbdonly`) -> `VoodooPS2Controller.kext` (`VoodooPS2Keyboard.kext`) + `BrightnessKeys.kext` + `YogaSMC.kext`
+- **Keyboard & Tombol Fungsi**: PS/2 (`ps2rst=3 ps2kbdonly`) -> `VoodooPS2Controller.kext` (`VoodooPS2Keyboard.kext`) + `BrightnessKeys.kext` + `YogaSMC.kext`
 - **Storage**: ADATA SU650 SATA SSD
 - **SMBIOS**: `MacBookPro15,2` (`SecureBootModel = Disabled`)
 
@@ -53,13 +53,13 @@
 1. **Wi-Fi Native (macOS Sequoia 15.2+)**: EFI ini memakai `AirportItlwm.kext` build khusus Sequoia (`laobamac/itlwm`, `MinKernel = 24.2.0`, `MaxKernel = 24.99.99`) sehingga Wi-Fi berjalan **native** di menu bar & System Settings dengan **SIP tetap aktif** (`csr-active-config = 00000000`) dan tanpa OCLP Root Patch. Catatan: mendukung WPA2-Personal dan WPA2/WPA3 transition (AWDL/AirDrop belum didukung).
 2. **Audio**: `layout-id` diset ke `11` (`0b000000`). Jika mic/jack 3.5mm kurang cocok, bisa ubah ke `99` (`63000000`) di `DeviceProperties -> Add -> PciRoot(0x0)/Pci(0x1f,0x3)`.
 3. **Serial / iCloud**: Sebelum login Apple ID / iCloud, disarankan generate ulang `SystemSerialNumber`, `MLB`, dan `SystemUUID` untuk `MacBookPro15,2` menggunakan `GenSMBIOS`.
-4. **TouchPad SMBus & S3 Sleep/Wake**: `PciRoot(0x0)/Pci(0x1f,0x4)` (`SBUS`, asli `0x9da3`) dispoof `device-id` ke `0x9d23` (`I50AAA==`) agar `VoodooSMBus.kext` (`2.2`) aktif mengendalikan TouchPad ELAN & TrackPoint via SMBus (tetap berfungsi setelah sleep/wake). `VoodooPS2Mouse.kext`, `VoodooPS2Trackpad.kext`, dan `VoodooRMI.kext` dinonaktifkan serta `boot-args` diberi `ps2rst=1 ps2kbdonly` untuk mencegah reset 8042 KBC/PS2 saat wake. Untuk tombol fungsi volume/kecerahan pasca-S3, lihat bagian **Known Issues**.
-5. **Verbose Boot**: Jika instalasi sudah stabil, hapus `-v debug=0x100 keepsyms=1` dari `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> boot-args` (pertahankan `-igfxblt ps2rst=1 ps2kbdonly`).
+4. **TouchPad SMBus & S3 Sleep/Wake**: `PciRoot(0x0)/Pci(0x1f,0x4)` (`SBUS`, asli `0x9da3`) dispoof `device-id` ke `0x9d23` (`I50AAA==`) agar `VoodooSMBus.kext` (`2.2`) aktif mengendalikan TouchPad ELAN & TrackPoint via SMBus (tetap berfungsi setelah sleep/wake). `VoodooPS2Mouse.kext`, `VoodooPS2Trackpad.kext`, dan `VoodooRMI.kext` dinonaktifkan serta `boot-args` diberi `ps2rst=3 ps2kbdonly` agar controller 8042 PS/2 keyboard di-reset penuh saat wake tanpa mengganggu trackpad SMBus (`ps2rst=1` sempat membuat seluruh keyboard hang setelah S3). Untuk tombol fungsi volume/kecerahan pasca-S3, lihat bagian **Known Issues**.
+5. **Verbose Boot**: Jika instalasi sudah stabil, hapus `-v debug=0x100 keepsyms=1` dari `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> boot-args` (pertahankan `-igfxblt ps2rst=3 ps2kbdonly`).
 
 ## Known Issues
-- **Tombol fungsi Volume (`F1`–`F3`) & Kecerahan (`F5`–`F6`) hilang setelah S3 sleep/wake**:
-  - Sebelum sleep, kedua tombol berfungsi normal tanpa menahan `Fn`.
-  - Setelah bangun dari S3 sleep, tombol baris atas hanya berfungsi sebagai tombol `F1, F2, F3, F4...` standar; Volume dan Kecerahan tidak merespons (termasuk setelah `Fn + Esc`). Trackpad SMBus dan keyboard normal tetap berjalan.
+- **Tombol fungsi Volume (`F2`–`F3`) & Kecerahan (`F5`–`F6`) hilang setelah S3 sleep/wake**:
+  - Sebelum sleep, seluruh tombol fungsi bekerja normal tanpa menahan `Fn`.
+  - Setelah bangun dari S3 sleep, keyboard normal, trackpad SMBus, dan tombol **Mute (`F1`)** tetap bekerja, namun **Volume (`F2`–`F3`)** dan **Kecerahan (`F5`–`F6`)** tidak merespons (termasuk setelah `Fn + Esc`); baris atas kembali ke `F1, F2, F3, F4...` standar.
   - **Diagnosa**: Setiap S3 wake memicu desinkronisasi EC di `AppleACPIEC` (`OBFSciTimeout = 2`, `IBFSciTimeout = 2`, `MissingSCI = 4`, `MaxLatency ≈ 4.01s`) dan `SpuriousSCI` bertambah saat hotkey ditekan. Pengaturan macOS normal (`HIDFKeyMode = 0`, `FnlockMode = No`, `com.apple.keyboard.fnState` tidak diset).
   - **Sudah diuji (tidak memperbaiki)**: `ps2rst=3`/`1`/`0`, `VoodooRMI` vs `VoodooSMBus`, dengan/tanpa `YogaSMC.kext`, `SSDT-HKWAKE` (`MHKC`/`MHKE`/`EVNT` setelah `\ZWAK`), `SSDT-HWAC` (split 16-bit `EC__HWAC` → 8-bit `WAC0`/`WAC1`), `BrightnessKeys` `1.0.3` vs `1.0.4`, dan `VoodooPS2Keyboard` `2.3.7` vs `2.3.8`.
   - **Workaround**: Cek BIOS `Config → Power → Sleep State` (`Linux` ↔ `Windows 10`), atau gunakan hibernation S4 agar EC di-reset penuh saat bangun:
