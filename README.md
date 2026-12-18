@@ -16,9 +16,9 @@
 | Audio | `AppleALC.kext` (`layout-id = 11`) | `1.9.8` |
 | Ethernet | `IntelMausi.kext` | `1.0.8` |
 | Wi-Fi | `AirportItlwm.kext` (Sequoia native WCL dari `laobamac/itlwm`; `itlwm.kext` nonaktif sebagai cadangan) | `2.4.0-alpha` (`7204c69`) |
-| Bluetooth | `IntelBluetoothFirmware.kext`, `IntelBTPatcher.kext`, `BlueToolFixup.kext` | `2.4.0` / `2.7.2` |
+| Bluetooth | `BlueToolFixup.kext`, `IntelBTPatcher.kext`, `IntelBluetoothFirmware.kext` | `2.7.2` / `2.5.0` |
 | Input (PS/2 & SMBus) | `VoodooPS2Controller.kext`, `VoodooSMBus.kext`, `VoodooRMI.kext` (`RMISMBus.kext`) | `2.3.7` / `2.2` / `1.4.3` |
-| USB & ThinkPad | `USBToolBox.kext`, `UTBDefault.kext`, `ECEnabler.kext`, `BrightnessKeys.kext`, `YogaSMC.kext` | `1.2.0` / `1.0.6` / `1.0.3` |
+| USB & ThinkPad | `USBToolBox.kext`, `UTBMap.kext`, `ECEnabler.kext`, `BrightnessKeys.kext`, `YogaSMC.kext` | `1.2.0` / `1.0.6` / `1.0.3` |
 
 ## Cara Pakai (USB Installer)
 1. **Koneksi Internet untuk Installer (macOS Sequoia 15.2+)**:
@@ -36,7 +36,7 @@
 - **Audio**: Realtek ALC257 (`layout-id = 11`; alternatif `99`)
 - **Ethernet**: Intel I219-V (`8086:15be`) -> `IntelMausi.kext`
 - **Wi-Fi**: Intel Wireless-AC 9260 (`8086:2526`) -> `AirportItlwm.kext` (`laobamac/itlwm` Sequoia `v2.4.0-alpha`, native WCL tanpa OCLP)
-- **Bluetooth**: Intel Bluetooth -> `IntelBluetoothFirmware.kext` + `IntelBTPatcher.kext` + `BlueToolFixup.kext`
+- **Bluetooth**: Intel Bluetooth -> `BlueToolFixup.kext` + `IntelBTPatcher.kext` + `IntelBluetoothFirmware.kext`
 - **TouchPad & TrackPoint**: Elan SMBus (`00:1f.4`, `9-0015`) -> `VoodooSMBus.kext` + `VoodooRMI.kext` (`RMISMBus.kext`)
 - **Keyboard**: PS/2 -> `VoodooPS2Controller.kext`
 - **Storage**: ADATA SU650 SATA SSD
@@ -73,6 +73,6 @@ Terima kasih kepada para pengembang, maintainer, dan kontributor proyek open-sou
 - **[laobamac/itlwm](https://github.com/laobamac/itlwm)** — `AirportItlwm-Sequoia` (dukungan native WCL macOS Sequoia tanpa OCLP)
 - **[VoodooSMBus](https://github.com/VoodooSMBus/VoodooSMBus)** — `VoodooSMBus`
 - **[VoodooRMI](https://github.com/VoodooSMBus/VoodooRMI)** — `VoodooRMI` (`RMISMBus`)
-- **[USBToolBox](https://github.com/USBToolBox)** — `USBToolBox` & `UTBDefault`
+- **[USBToolBox](https://github.com/USBToolBox)** — `USBToolBox` & `UTBMap`
 - **[1Revenger1](https://github.com/1Revenger1/ECEnabler)** — `ECEnabler`
 - **[zhen-zen](https://github.com/zhen-zen/YogaSMC)** — `YogaSMC` & `SSDT-YOGASMC`
