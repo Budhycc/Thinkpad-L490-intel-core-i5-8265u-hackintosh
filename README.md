@@ -18,7 +18,7 @@
 | Wi-Fi | `AirportItlwm.kext` (Sequoia native WCL dari `laobamac/itlwm`; `itlwm.kext` nonaktif sebagai cadangan) | `2.4.0-alpha` (`7204c69`) |
 | Bluetooth | `BlueToolFixup.kext`, `IntelBTPatcher.kext`, `IntelBluetoothFirmware.kext` | `2.7.2` / `2.5.0` |
 | Input (PS/2 & SMBus) | `VoodooPS2Controller.kext` (hanya `VoodooPS2Keyboard`), `VoodooSMBus.kext` (`ELANTouchpadDriver`), `VoodooRMI.kext` (nonaktif) | `2.3.7` / `2.2` / `1.4.3` |
-| USB & ThinkPad | `USBToolBox.kext`, `UTBMap.kext`, `ECEnabler.kext`, `BrightnessKeys.kext`, `YogaSMC.kext` | `1.2.0` / `1.0.6` / `1.0.3` |
+| USB & ThinkPad | `USBToolBox.kext`, `UTBMap.kext`, `ECEnabler.kext`, `BrightnessKeys.kext`, `YogaSMC.kext`, `HibernationFixup.kext` (`HibernateMode = Auto`) | `1.2.0` / `1.0.6` / `1.0.3` / `1.4.9` |
 
 ## Cara Pakai (USB Installer)
 1. **Koneksi Internet untuk Installer (macOS Sequoia 15.2+)**:
@@ -62,11 +62,11 @@
   - Setelah bangun dari S3 sleep, keyboard normal, trackpad SMBus, dan tombol **Mute (`F1`)** tetap bekerja, namun **Volume (`F2`–`F3`)** dan **Kecerahan (`F5`–`F6`)** tidak merespons (termasuk setelah `Fn + Esc`); baris atas kembali ke `F1, F2, F3, F4...` standar.
   - **Diagnosa**: Setiap S3 wake memicu desinkronisasi EC di `AppleACPIEC` (`OBFSciTimeout = 2`, `IBFSciTimeout = 2`, `MissingSCI = 4`, `MaxLatency ≈ 4.01s`) dan `SpuriousSCI` bertambah saat hotkey ditekan. Pengaturan macOS normal (`HIDFKeyMode = 0`, `FnlockMode = No`, `com.apple.keyboard.fnState` tidak diset).
   - **Sudah diuji (tidak memperbaiki)**: `ps2rst=3`/`1`/`0`, `VoodooRMI` vs `VoodooSMBus`, dengan/tanpa `YogaSMC.kext`, `SSDT-HKWAKE` (`MHKC`/`MHKE`/`EVNT` setelah `\ZWAK`), `SSDT-HWAC` (split 16-bit `EC__HWAC` → 8-bit `WAC0`/`WAC1`), `BrightnessKeys` `1.0.3` vs `1.0.4`, dan `VoodooPS2Keyboard` `2.3.7` vs `2.3.8`.
-  - **Workaround**: Cek BIOS `Config → Power → Sleep State` (`Linux` ↔ `Windows 10`), atau gunakan hibernation S4 agar EC di-reset penuh saat bangun:
+  - **Workaround**: Cek BIOS `Config → Power → Sleep State` (`Linux` ↔ `Windows 10`), atau gunakan hibernation S4 agar EC di-reset penuh saat bangun (`HibernationFixup.kext` `1.4.9` sudah aktif & `HibernateMode = Auto`, jadi cukup atur lewat Terminal):
     ```bash
     sudo pmset -a hibernatemode 25
     ```
-    *(Kembali ke S3 default: `sudo pmset -a hibernatemode 3`.)*
+    *(Kembali ke S3 normal: `sudo pmset -a hibernatemode 0`.)*
 
 ## Credits
 Terima kasih kepada para pengembang, maintainer, dan kontributor proyek open-source berikut yang memungkinkan EFI ini berjalan:
@@ -77,7 +77,7 @@ Terima kasih kepada para pengembang, maintainer, dan kontributor proyek open-sou
 
 ### Bootloader, Panduan & Tool
 - **Apple** — macOS
-- **[Acidanthera](https://github.com/acidanthera)** — OpenCore Bootloader, `Lilu`, `VirtualSMC`, `WhateverGreen`, `AppleALC`, `IntelMausi`, `VoodooPS2Controller`, `BlueToolFixup` (`BrcmPatchRAM`), `BrightnessKeys`, dan `OcBinaryData`
+- **[Acidanthera](https://github.com/acidanthera)** — OpenCore Bootloader, `Lilu`, `VirtualSMC`, `WhateverGreen`, `AppleALC`, `IntelMausi`, `VoodooPS2Controller`, `BlueToolFixup` (`BrcmPatchRAM`), `BrightnessKeys`, `HibernationFixup`, dan `OcBinaryData`
 - **[Dortania](https://dortania.github.io/OpenCore-Install-Guide/)** — OpenCore Install Guide & dokumentasi ACPI
 - **[CorpNewt](https://github.com/corpnewt)** — `GenSMBIOS`, `ProperTree`, `SSDTTime`
 
